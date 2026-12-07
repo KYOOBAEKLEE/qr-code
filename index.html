@@ -167,7 +167,8 @@ function draw() {
   $('out').firstChild.setAttribute('role', 'img'); $('out').firstChild.setAttribute('aria-label', 'QR코드: ' + t.slice(0, 80));
   var bytes = qrcode.stringToBytes(t).length;
   $('info').textContent = q.getModuleCount() + '×' + q.getModuleCount() + '칸 (버전 ' + ((q.getModuleCount() - 17) / 4) + ') · ' + bytes.toLocaleString() + '바이트';
-  if (k < 4.5 || contrast(fg, '#ffffff') < contrast(bg, '#ffffff')) { $('msg').className = 'warn'; $('msg').textContent = '색 대비가 ' + k.toFixed(1) + ':1입니다. QR 색을 바탕보다 훨씬 어둡게(4.5:1 이상) 해야 잘 찍힙니다.'; }
+  var inv = contrast(fg, '#ffffff') < contrast(bg, '#ffffff');
+  if (inv || k < 4.5) { $('msg').className = 'warn'; $('msg').textContent = inv ? 'QR 색이 바탕보다 밝습니다(반전). 일부 카메라는 못 읽으니 QR을 더 어둡게 해 주세요.' : '색 대비가 ' + k.toFixed(1) + ':1입니다. QR 색을 바탕보다 훨씬 어둡게(4.5:1 이상) 해야 잘 찍힙니다.'; }
 }
 function png(cb) {
   var n = cur.q.getModuleCount() + 8, s = Math.max(1, Math.round(+$('px').value / n)), c = document.createElement('canvas'), g = c.getContext('2d');
