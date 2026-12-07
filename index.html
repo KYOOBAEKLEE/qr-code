@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR코드 만들기 무료 (기간 제한 없음·로그인 없이 바로 PNG/SVG 저장)</title>
+<meta name="description" content="링크·글·와이파이·연락처·문자를 넣으면 바로 QR코드를 만들어 PNG·SVG로 저장하는 무료 QR코드 생성기. 만료 없는 정적 QR, 가입·로그인·워터마크 없음, 색·크기·오류 복원 수준 선택.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/qr-code/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="QR코드 만들기 — 무료, 만료 없음, 로그인 없음">
+<meta property="og:description" content="링크·와이파이·연락처 QR코드를 바로 만들어 PNG·SVG로 저장. 정적 QR이라 기간이 끝나 안 열리는 일이 없습니다.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/qr-code/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, select { width:100%; font-size:1.1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  input[type=color] { height:44px; padding:2px; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; min-width:0; }
+  .sub { color:#59636e; font-size:.9rem; }
+  a.next { display:block; background:#fff; border:1px solid var(--c); border-radius:12px; padding:12px 16px; margin:8px 0; color:var(--c); font-weight:600; text-decoration:none; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+  textarea { width:100%; font-size:1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; font-family:inherit; }
+  button { font-size:1rem; padding:10px 14px; border-radius:8px; border:1px solid var(--c); background:var(--c); color:#fff; font-weight:600; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--c); }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; }
+  .tabs button { flex:1; min-width:64px; padding:8px 6px; background:#fff; color:var(--c); }
+  .tabs button[aria-selected=true] { background:var(--c); color:#fff; }
+  .chk { display:flex; gap:8px; align-items:center; font-weight:400; } .chk input { width:auto; }
+  .pane[hidden] { display:none; }
+  #out { text-align:center; margin-top:12px; }
+  #out svg { width:min(280px,100%); height:auto; border:1px solid #eaeef2; }
+  .err { color:var(--warn); font-weight:600; }
+  .warn { color:#9a6700; font-weight:600; }
+  table { width:100%; border-collapse:collapse; margin-top:8px; font-size:.92rem; }
+  td, th { padding:6px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>QR코드 만들기 (무료·기간 제한 없음)</h1>
+<p class="sub">링크, 글, 와이파이, 연락처, 문자를 넣으면 바로 QR코드가 만들어집니다. 가입·로그인·워터마크가 없고, 정적 QR이라 <b>기간이 끝나 안 열리는 일이 없습니다</b>. 입력한 내용은 이 기기 안에서만 처리되고 서버로 보내지 않습니다.</p>
+
+<section class="card" aria-label="QR코드 생성기">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-t="url" aria-selected="true">링크</button>
+    <button role="tab" data-t="text" aria-selected="false">글</button>
+    <button role="tab" data-t="wifi" aria-selected="false">와이파이</button>
+    <button role="tab" data-t="card" aria-selected="false">연락처</button>
+    <button role="tab" data-t="sms" aria-selected="false">문자</button>
+  </div>
+  <div class="pane" data-p="url"><label for="u">웹 주소 (링크)</label><input id="u" type="url" inputmode="url" value="https://kyoobaeklee.github.io/" placeholder="https://"></div>
+  <div class="pane" data-p="text" hidden><label for="tx">글 (찍으면 화면에 그대로 보입니다)</label><textarea id="tx" rows="4">안녕하세요. QR코드 테스트입니다.</textarea></div>
+  <div class="pane" data-p="wifi" hidden>
+    <label for="ws">와이파이 이름 (SSID, 대소문자 그대로)</label><input id="ws" value="우리집_WiFi">
+    <label for="wp">비밀번호</label><input id="wp" value="password123">
+    <div class="row"><div><label for="wt">보안 방식</label><select id="wt"><option value="WPA">WPA/WPA2/WPA3 (대부분)</option><option value="WEP">WEP (오래된 공유기)</option><option value="nopass">없음 (비밀번호 없음)</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="wh"> 숨겨진 네트워크</label>
+  </div>
+  <div class="pane" data-p="card" hidden>
+    <div class="row"><div><label for="cn">이름</label><input id="cn" value="홍길동"></div><div><label for="ct">휴대폰</label><input id="ct" type="tel" inputmode="tel" value="010-1234-5678"></div></div>
+    <div class="row"><div><label for="co">회사</label><input id="co"></div><div><label for="cj">직함</label><input id="cj"></div></div>
+    <label for="ce">이메일</label><input id="ce" type="email" inputmode="email">
+    <label for="cu">홈페이지</label><input id="cu" type="url" inputmode="url">
+  </div>
+  <div class="pane" data-p="sms" hidden>
+    <label for="st">받는 번호</label><input id="st" type="tel" inputmode="tel" value="010-1234-5678">
+    <label for="sb">미리 적어 둘 문자 내용</label><textarea id="sb" rows="2">예약 문의드립니다.</textarea>
+  </div>
+
+  <div class="row"><div><label for="fg">QR 색</label><input id="fg" type="color" value="#000000"></div><div><label for="bg">바탕색</label><input id="bg" type="color" value="#ffffff"></div></div>
+  <div class="row">
+    <div><label for="ec">오류 복원 수준</label><select id="ec"><option value="L">L 7% (점이 가장 성김)</option><option value="M" selected>M 15% (기본)</option><option value="Q">Q 25%</option><option value="H">H 30% (인쇄·스티커)</option></select></div>
+    <div><label for="px">PNG 크기</label><select id="px"><option>512</option><option selected>1024</option><option>2048</option></select></div>
+  </div>
+  <p id="msg" class="err" role="alert"></p>
+  <div id="out" aria-live="polite"></div>
+  <p id="info" class="sub" style="text-align:center"></p>
+  <p style="text-align:center"><button id="png">PNG 저장</button> <button id="svgb" class="ghost">SVG 저장 (인쇄용)</button> <button id="cp" class="ghost">이미지 복사</button></p>
+</section>
+
+<article>
+<h2>무료 QR코드가 나중에 안 열리는 이유</h2>
+<p>QR코드는 두 가지가 있습니다. <b>정적 QR</b>은 링크나 글이 그림 안에 그대로 들어 있어 업체가 사라져도 영원히 같은 곳으로 갑니다. <b>동적 QR</b>은 그림 안에 업체의 짧은 주소가 들어 있고, 업체 서버가 원래 링크로 넘겨 줍니다. 그래서 무료 체험 기간이 끝나거나 구독을 해지하면 이미 인쇄한 전단·명함의 QR이 업체 안내 페이지로 바뀌는 일이 생깁니다.</p>
+<p>이 페이지는 정적 QR만 만듭니다. 만든 뒤 내용을 바꿀 수 없고 몇 번 찍혔는지 셀 수 없는 대신, 서버를 거치지 않으니 기간 제한·스캔 수 제한·과금이 없습니다. 전단·메뉴판·명함·청첩장처럼 한 번 인쇄하고 끝나는 용도라면 정적 QR이 안전합니다.</p>
+
+<h2>사용법</h2>
+<p>1) 위에서 종류(링크·글·와이파이·연락처·문자)를 고릅니다. 2) 내용을 적으면 QR이 바로 바뀝니다. 3) 휴대폰 카메라로 화면을 찍어 제대로 열리는지 먼저 확인합니다. 4) 'PNG 저장'은 문서·카톡·SNS용, 'SVG 저장'은 확대해도 깨지지 않아 현수막·스티커 인쇄소에 넘길 때 씁니다.</p>
+<h3>와이파이 QR</h3>
+<p>카페·숙소·사무실 손님이 QR을 찍으면 비밀번호를 치지 않고 바로 연결됩니다. 아이폰(iOS 11 이상)과 안드로이드 기본 카메라 모두 지원합니다. 이름(SSID)은 대소문자·띄어쓰기까지 공유기 설정과 똑같이 적어야 하고, 이름이나 비밀번호에 들어간 <code>; , : " \</code>는 표준 규칙대로 자동으로 앞에 <code>\</code>를 붙입니다.</p>
+<h3>연락처 QR</h3>
+<p>명함 뒷면에 넣으면 찍은 사람의 휴대폰에 '연락처 추가' 화면이 뜹니다. 표준 vCard 3.0 형식이라 아이폰·갤럭시 모두 읽습니다.</p>
+
+<h2>오류 복원 수준과 크기</h2>
+<p>QR은 일부가 가려지거나 더러워져도 읽히도록 여분 정보를 넣습니다. 수준이 높을수록 잘 버티지만 점이 촘촘해집니다. 화면·문서는 M, 야외 인쇄물·스티커·로고를 위에 얹을 때는 H를 권합니다. 인쇄할 때는 한 변 2cm 이상, 멀리서 찍는 포스터는 '찍는 거리 ÷ 10' 이상(1m면 10cm)을 기준으로 삼으세요. QR 둘레의 흰 여백(점 4칸)도 지워지지 않게 남겨 둡니다.</p>
+<table>
+<tr><th>수준</th><th>복원 가능</th><th>최대 길이(영문·숫자 바이트)</th><th>한글 약</th></tr>
+<tr><td>L</td><td>약 7%</td><td>2,953</td><td>984자</td></tr>
+<tr><td>M</td><td>약 15%</td><td>2,331</td><td>777자</td></tr>
+<tr><td>Q</td><td>약 25%</td><td>1,663</td><td>554자</td></tr>
+<tr><td>H</td><td>약 30%</td><td>1,273</td><td>424자</td></tr>
+</table>
+<p class="sub">한글은 UTF-8로 한 글자에 3바이트입니다. 길이가 길수록 점이 작아져 찍기 어려우니, 긴 글은 웹 페이지에 올리고 그 링크를 QR로 만드는 편이 낫습니다.</p>
+
+<h2>자주 묻는 질문</h2>
+<h3>상업용(전단·메뉴판·제품 포장)으로 써도 되나요?</h3>
+<p>네. 만든 QR 이미지는 자유롭게 쓰면 됩니다. 'QR Code'는 덴소웨이브의 등록 상표이지만 QR코드 규격 자체는 공개돼 있고 덴소웨이브는 특허권을 행사하지 않겠다고 밝혔습니다.</p>
+<h3>색을 바꿨더니 안 찍혀요.</h3>
+<p>QR 색이 바탕보다 충분히 어두워야 합니다. 밝은 QR에 어두운 바탕(반전)은 일부 카메라가 못 읽습니다. 이 페이지는 두 색의 대비가 4.5:1보다 낮거나 반전이면 경고를 띄웁니다.</p>
+<h3>만든 QR의 링크를 나중에 바꿀 수 있나요?</h3>
+<p>정적 QR이라 바꿀 수 없습니다. 바뀔 수 있는 내용이면 내 블로그·홈페이지의 고정 주소를 QR로 만들고, 그 페이지 내용을 고치는 방법을 쓰세요.</p>
+<h3>입력한 비밀번호나 연락처가 저장되나요?</h3>
+<p>아니요. QR은 휴대폰·PC 브라우저 안에서 그려지고 서버로 보내지 않습니다.</p>
+
+<div class="src">
+<b>기준과 출처</b> (확인일 2026-12-07)<br>
+· QR 부호화·용량: ISO/IEC 18004 (<a href="https://www.qrcode.com/ko/about/version.html">덴소웨이브 QR코드 버전·용량표</a>), 인코더 <a href="https://github.com/kazuhikoarase/qrcode-generator">qrcode-generator</a> (Kazuhiko Arase, MIT)<br>
+· 와이파이·문자 형식: <a href="https://github.com/zxing/zxing/wiki/Barcode-Contents">ZXing Barcode Contents</a> (WIFI:T:WPA;S:이름;P:비밀번호;;)<br>
+· 연락처: vCard 3.0 (<a href="https://www.rfc-editor.org/rfc/rfc2426">RFC 2426</a>)<br>
+· 색 대비: <a href="https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio">WCAG 2.1 대비비</a><br>
+· 자체검사(qr.js): 만든 QR을 디코더(jsQR)로 다시 읽어 원문과 같은지 내용 5종 × 수준 4가지로 확인, 용량표 경계(40-L 2,953바이트, 40-H 1,273바이트, 1-L 17바이트) 확인. 연도별로 바뀌는 기준이 없습니다.<br>
+· QR Code는 (주)덴소웨이브의 등록 상표입니다.
+</div>
+
+<h2>다른 도구</h2>
+<a class="next" href="/char-count/">QR에 넣을 글 길이 확인 → 글자수 세기</a>
+<a class="next" href="/draw-lots/">이벤트 응모 QR 다음엔 → 당첨자 추첨</a>
+<a class="next" href="/">계산기 모음 전체 보기</a>
+</article>
+
+<!-- tool-nav -->
+<nav aria-label="무료 계산기 전체" style="margin:28px 0 0;padding:14px 16px;border-top:1px solid #d0d7de;font-size:.92rem;line-height:1.9"><b>무료 계산기 전체</b><br><a href="/alba-calc/">주휴수당·알바 월급 계산기</a> · <a href="/salary-calc/">연봉 실수령액 계산기</a> · <a href="/severance-calc/">퇴직금 계산기</a> · <a href="/leave-calc/">연차 계산기</a> · <a href="/savings-calc/">예금·적금 이자 계산기</a> · <a href="/pyeong-calc/">평수 계산기</a> · <a href="/percent-calc/">퍼센트 계산기</a> · <a href="/char-count/">글자수 세기</a> · <a href="/age-calc/">만 나이 계산기</a> · <a href="/brokerage-fee/">중개수수료(복비) 계산기</a> · <a href="/acquisition-tax/">취득세 계산기</a> · <a href="/gift-tax/">증여세 계산기</a> · <a href="/elec-calc/">전기요금 계산기</a> · <a href="/date-calc/">날짜·D-day·영업일 계산기</a> · <a href="/lunar-calc/">음력 양력 변환기</a> · <a href="/loan-calc/">대출 이자 계산기</a> · <a href="/stock-avg/">물타기·평단가 계산기</a> · <a href="/vat-calc/">부가세 계산기</a> · <a href="/discharge-calc/">전역일 계산기</a> · <a href="/bmi-calc/">BMI·비만도 계산기</a> · <a href="/bmr-calc/">기초대사량 계산기</a> · <a href="/ovulation-calc/">배란일·임신 주수 계산기</a> · <a href="/car-tax/">자동차세 계산기</a> · <a href="/yearend-calc/">연말정산 계산기</a> · <a href="/insurance-calc/">4대보험 계산기</a> · <a href="/gpa-calc/">학점 계산기</a> · <a href="/ladder-game/">사다리타기</a> · <a href="/spin-wheel/">돌림판 돌리기</a> · <a href="/draw-lots/">제비뽑기·당첨자 추첨</a> · <a href="/unit-convert/">단위 변환기</a> · <a href="/timer/">타이머·스톱워치</a> · <a href="/">계산기 모음 홈</a></nav>
+<!-- /tool-nav -->
+<footer>
+  만든 QR은 인쇄 전에 꼭 휴대폰 카메라로 찍어 확인하세요.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/qr-code.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="qrcode.js"></script>
+<script src="qr.js"></script>
+<script>
+qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+var $ = function (id) { return document.getElementById(id); };
+var tab = 'url', cur = null;
+function content() {
+  if (tab === 'url') return url($('u').value);
+  if (tab === 'text') return $('tx').value;
+  if (tab === 'wifi') return wifi($('ws').value, $('wp').value, $('wt').value, $('wh').checked);
+  if (tab === 'card') return vcard({ name: $('cn').value.trim(), tel: $('ct').value, org: $('co').value.trim(), title: $('cj').value.trim(), email: $('ce').value, url: $('cu').value });
+  return sms($('st').value, $('sb').value);
+}
+function draw() {
+  $('msg').textContent = ''; $('msg').className = 'err'; cur = null;
+  try { var t = content(); var q = encode(t, $('ec').value); } catch (e) { $('out').innerHTML = ''; $('info').textContent = ''; $('msg').textContent = e.message + '.'; return; }
+  var fg = $('fg').value, bg = $('bg').value, k = contrast(fg, bg);
+  cur = { q: q, fg: fg, bg: bg, text: t };
+  $('out').innerHTML = svg(q, 4, fg, bg);
+  $('out').firstChild.setAttribute('role', 'img'); $('out').firstChild.setAttribute('aria-label', 'QR코드: ' + t.slice(0, 80));
+  var bytes = qrcode.stringToBytes(t).length;
+  $('info').textContent = q.getModuleCount() + '×' + q.getModuleCount() + '칸 (버전 ' + ((q.getModuleCount() - 17) / 4) + ') · ' + bytes.toLocaleString() + '바이트';
+  if (k < 4.5 || contrast(fg, '#ffffff') < contrast(bg, '#ffffff')) { $('msg').className = 'warn'; $('msg').textContent = '색 대비가 ' + k.toFixed(1) + ':1입니다. QR 색을 바탕보다 훨씬 어둡게(4.5:1 이상) 해야 잘 찍힙니다.'; }
+}
+function png(cb) {
+  var n = cur.q.getModuleCount() + 8, s = Math.max(1, Math.round(+$('px').value / n)), c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = c.height = n * s; g.fillStyle = cur.bg; g.fillRect(0, 0, c.width, c.height); g.fillStyle = cur.fg;
+  for (var r = 0; r < n - 8; r++) for (var k = 0; k < n - 8; k++) if (cur.q.isDark(r, k)) g.fillRect((k + 4) * s, (r + 4) * s, s, s);
+  c.toBlob(cb, 'image/png');
+}
+function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }
+document.querySelector('.tabs').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return; tab = b.dataset.t;
+  [].forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.setAttribute('aria-selected', x === b); });
+  [].forEach.call(document.querySelectorAll('.pane'), function (p) { p.hidden = p.dataset.p !== tab; });
+  draw();
+});
+document.querySelector('.card').addEventListener('input', draw);
+document.querySelector('.card').addEventListener('change', draw);
+$('png').addEventListener('click', function () { if (cur) png(function (b) { save(b, 'qrcode.png'); }); });
+$('svgb').addEventListener('click', function () { if (cur) save(new Blob([svg(cur.q, 4, cur.fg, cur.bg)], { type: 'image/svg+xml' }), 'qrcode.svg'); });
+$('cp').addEventListener('click', function () {
+  if (!cur) return;
+  if (!window.ClipboardItem) { $('msg').textContent = '이 브라우저는 이미지 복사를 지원하지 않습니다. PNG 저장을 써 주세요.'; return; }
+  png(function (b) { navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () { $('cp').textContent = '복사됨'; setTimeout(function () { $('cp').textContent = '이미지 복사'; }, 1500); }, function () { $('msg').textContent = '복사가 막혀 있습니다. PNG 저장을 써 주세요.'; }); });
+});
+draw();
+</script>
+<p style="text-align:center;font-size:.85rem;color:#666;margin:32px 0 16px"><a href="/about.html">사이트 소개·문의</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+</body>
+</html>
